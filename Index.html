@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasa — Cozinha viva ao fogo</title>
+<meta name="description" content="Brasa: restaurante de cozinha ao fogo. Cardápio organizado pela intensidade da brasa. Reservas online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1a1512;
+    --bg-alt: #211a15;
+    --bg-card: #2a2019;
+    --line: #3c2f24;
+    --paper: #efe6d8;
+    --paper-dim: #b9ab95;
+    --paper-faint: #8a7c68;
+    --ember: #c4451c;
+    --ember-bright: #e8672e;
+    --herb: #7c8a5c;
+    --brass: #a9863d;
+    --font-display: "Fraunces", serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+    --max: 1180px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background: var(--bg);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, canvas{ display:block; max-width:100%; }
+  a{ color: inherit; text-decoration: none; }
+  ul{ list-style: none; }
+  section{ scroll-margin-top: 88px; }
+  ::selection{ background: var(--ember); color: var(--paper); }
+
+  :focus-visible{
+    outline: 2px solid var(--ember-bright);
+    outline-offset: 3px;
+  }
+
+  .wrap{
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ember-bright);
+  }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position: fixed;
+    top:0; left:0; right:0;
+    z-index: 100;
+    padding: 22px 0;
+    transition: background .35s ease, padding .35s ease, border-color .35s ease;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.is-scrolled{
+    background: rgba(26,21,18,0.92);
+    backdrop-filter: blur(8px);
+    padding: 14px 0;
+    border-color: var(--line);
+  }
+  .nav__inner{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+  }
+  .nav__mark{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .nav__mark .dot{
+    width:7px; height:7px; border-radius:50%;
+    background: var(--ember-bright);
+    box-shadow: 0 0 8px 2px rgba(232,103,46,0.7);
+  }
+  .nav__links{
+    display:flex;
+    gap: 36px;
+    font-size: 14px;
+    color: var(--paper-dim);
+  }
+  .nav__links a{ transition: color .2s ease; }
+  .nav__links a:hover{ color: var(--paper); }
+  .nav__cta{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--brass);
+    color: var(--paper);
+    padding: 9px 16px;
+    border-radius: 2px;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .nav__cta:hover{ background: rgba(169,134,61,0.15); }
+  .nav__toggle{ display:none; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position: relative;
+    min-height: 100svh;
+    display:flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(196,69,28,0.20), transparent 60%),
+      linear-gradient(180deg, #171210 0%, #1a1512 60%, #1c1310 100%);
+  }
+  #embers{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+  }
+  .hero__inner{
+    position:relative;
+    z-index: 2;
+    padding: 160px 32px 120px;
+    max-width: var(--max);
+    margin: 0 auto;
+    width:100%;
+  }
+  .hero__eyebrow{
+    margin-bottom: 22px;
+  }
+  .hero__title{
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(72px, 15vw, 168px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    color: var(--paper);
+    text-shadow: 0 0 40px rgba(196,69,28,0.25);
+  }
+  .hero__title:hover{
+    animation: flicker 1.6s infinite ease-in-out;
+  }
+  @keyframes flicker{
+    0%, 100%{ text-shadow: 0 0 40px rgba(196,69,28,0.25); }
+    45%{ text-shadow: 0 0 60px rgba(232,103,46,0.5), 0 0 16px rgba(232,103,46,0.4); }
+    52%{ text-shadow: 0 0 20px rgba(196,69,28,0.15); }
+    78%{ text-shadow: 0 0 50px rgba(232,103,46,0.4); }
+  }
+  .hero__sub{
+    max-width: 480px;
+    margin-top: 28px;
+    font-size: 17px;
+    color: var(--paper-dim);
+  }
+  .hero__actions{
+    margin-top: 44px;
+    display:flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .btn{
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    padding: 15px 28px;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: none;
+  }
+  .btn--primary{
+    background: var(--ember);
+    color: #fff5ec;
+  }
+  .btn--primary:hover{ background: var(--ember-bright); transform: translateY(-1px); }
+  .btn--ghost{
+    border-color: var(--paper-faint);
+    color: var(--paper);
+  }
+  .btn--ghost:hover{ border-color: var(--paper); background: rgba(239,230,216,0.06); }
+
+  .hero__scroll{
+    position:absolute;
+    bottom: 32px;
+    left: 32px;
+    z-index:2;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--paper-faint);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    letter-spacing: 0.1em;
+  }
+  .hero__scroll .line{
+    width: 32px; height:1px; background: var(--paper-faint);
+  }
+
+  /* ---------- reveal ---------- */
+  .reveal{
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity .7s ease, transform .7s ease;
+  }
+  .reveal.is-visible{
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- MANIFESTO ---------- */
+  .manifesto{
+    padding: 130px 0 110px;
+    border-bottom: 1px solid var(--line);
+  }
+  .manifesto__grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 26px;
+  }
+  .manifesto__heading{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.15;
+    max-width: 460px;
+  }
+  .manifesto__text p{
+    color: var(--paper-dim);
+    font-size: 16px;
+    max-width: 480px;
+  }
+  .manifesto__text p + p{ margin-top: 18px; }
+
+  .principles{
+    margin-top: 56px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .principle{
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+  .principle .flame{
+    color: var(--ember-bright);
+    font-size: 13px;
+    margin-bottom: 12px;
+    display:block;
+  }
+  .principle h3{
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .principle p{
+    font-size: 14px;
+    color: var(--paper-faint);
+  }
+
+  /* ---------- MENU ---------- */
+  .menu{
+    padding: 120px 0;
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--line);
+  }
+  .menu__head{
+    max-width: 620px;
+  }
+  .menu__heading{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 44px);
+    margin-top: 14px;
+    line-height: 1.15;
+  }
+  .menu__note{
+    color: var(--paper-dim);
+    margin-top: 16px;
+    font-size: 15px;
+  }
+
+  .menu__tabs{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 52px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 24px;
+  }
+  .menu__tab{
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--paper-dim);
+    background: transparent;
+    cursor: pointer;
+    transition: all .2s ease;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .menu__tab .heat{
+    display:inline-flex;
+    gap: 2px;
+  }
+  .menu__tab .heat i{
+    width: 4px; height: 10px; border-radius: 2px;
+    background: var(--line);
+  }
+  .menu__tab[data-cat="baixa"] .heat i:nth-child(1){ background: var(--ember-bright); }
+  .menu__tab[data-cat="media"] .heat i:nth-child(1),
+  .menu__tab[data-cat="media"] .heat i:nth-child(2){ background: var(--ember-bright); }
+  .menu__tab[data-cat="alta"] .heat i{ background: var(--ember-bright); }
+  .menu__tab:hover{ border-color: var(--brass); color: var(--paper); }
+  .menu__tab.is-active{
+    background: var(--ember);
+    border-color: var(--ember);
+    color: #fff5ec;
+  }
+  .menu__tab.is-active .heat i{ background: rgba(255,245,236,0.5); }
+  .menu__tab.is-active[data-cat="baixa"] .heat i:nth-child(1),
+  .menu__tab.is-active[data-cat="media"] .heat i:nth-child(1),
+  .menu__tab.is-active[data-cat="media"] .heat i:nth-child(2),
+  .menu__tab.is-active[data-cat="alta"] .heat i{ background: #fff5ec; }
+
+  .menu__list{
+    margin-top: 40px;
+  }
+  .menu__cat-label{
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--paper-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .menu__cat-label.is-active{ display:block; }
+
+  .menu__item{
+    display: none;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu__item.is-active{ display: grid; }
+  .menu__item-name{
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--paper);
+  }
+  .menu__item-desc{
+    font-size: 13.5px;
+    color: var(--paper-faint);
+    font-style: italic;
+    margin-top: 4px;
+    max-width: 480px;
+  }
+  .menu__item-price{
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--ember-bright);
+    white-space: nowrap;
+  }
+
+  /* ---------- RESERVAS ---------- */
+  .reservas{
+    padding: 120px 0;
+  }
+  .reservas__grid{
+    display:grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 90px;
+    margin-top: 26px;
+  }
+  .reservas__heading{
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.15;
+    max-width: 420px;
+    margin-bottom: 36px;
+  }
+
+  .field{
+    margin-bottom: 20px;
+  }
+  .field label{
+    display:block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-faint);
+    margin-bottom: 8px;
+  }
+  .field input, .field select, .field textarea{
+    width:100%;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 15px;
+    padding: 13px 14px;
+    border-radius: 3px;
+    transition: border-color .2s ease;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    border-color: var(--ember-bright);
+    outline: none;
+  }
+  .field-row{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .field textarea{ resize: vertical; min-height: 80px; }
+
+  .form__hint{
+    font-size: 12px;
+    color: var(--paper-faint);
+    margin-top: 14px;
+  }
+
+  .confirm{
+    display:none;
+    margin-top: 24px;
+    padding: 20px 22px;
+    background: rgba(124,138,92,0.12);
+    border: 1px solid var(--herb);
+    border-radius: 3px;
+    font-size: 14.5px;
+    color: var(--paper);
+  }
+  .confirm.is-visible{ display:block; }
+  .confirm strong{ color: var(--herb); }
+
+  .info-block{
+    border-top: 1px solid var(--line);
+    padding-top: 22px;
+    margin-bottom: 30px;
+  }
+  .info-block h3{
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--paper-faint);
+    margin-bottom: 10px;
+  }
+  .info-block p{ font-size: 15px; color: var(--paper-dim); }
+  .info-block .social{
+    display:flex;
+    gap: 18px;
+    margin-top: 6px;
+  }
+  .info-block .social a{
+    font-size: 14px;
+    color: var(--paper);
+    border-bottom: 1px solid var(--brass);
+    padding-bottom: 2px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .info-block .social a:hover{ color: var(--ember-bright); border-color: var(--ember-bright); }
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    border-top: 1px solid var(--line);
+    padding: 40px 0;
+    background: var(--bg-alt);
+  }
+  .footer__inner{
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer__mark{
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .footer__note{
+    font-size: 12.5px;
+    color: var(--paper-faint);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px){
+    .nav__links{ display:none; }
+    .manifesto__grid{ grid-template-columns: 1fr; gap: 40px; }
+    .principles{ grid-template-columns: 1fr; gap: 22px; }
+    .reservas__grid{ grid-template-columns: 1fr; gap: 50px; }
+    .field-row{ grid-template-columns: 1fr; }
+    .hero__inner{ padding-top: 130px; }
+    .wrap{ padding: 0 22px; }
+    .menu__item{ grid-template-columns: 1fr; }
+    .menu__item-price{ margin-top: 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior: auto; }
+    .hero__title:hover{ animation: none; }
+    .reveal{ transition: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav__inner">
+    <a href="#top" class="nav__mark"><span class="dot"></span>BRASA</a>
+    <div class="nav__links">
+      <a href="#manifesto">Manifesto</a>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#reservas">Reservas</a>
+    </div>
+    <a href="#reservas" class="nav__cta">Reservar mesa</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="embers"></canvas>
+  <div class="hero__inner">
+    <div class="hero__eyebrow eyebrow">Cozinha viva ao fogo</div>
+    <h1 class="hero__title">BRASA</h1>
+    <p class="hero__sub">Cozinhamos como se cozinha há dez mil anos: com fogo, fumaça e paciência. Cada prato nasce da intensidade certa da brasa — baixa, média ou alta.</p>
+    <div class="hero__actions">
+      <a href="#reservas" class="btn btn--primary">Reservar mesa</a>
+      <a href="#cardapio" class="btn btn--ghost">Ver cardápio</a>
+    </div>
+  </div>
+  <div class="hero__scroll"><span class="line"></span>role para conhecer</div>
+</header>
+
+<section class="manifesto" id="manifesto">
+  <div class="wrap">
+    <div class="eyebrow reveal">O manifesto</div>
+    <div class="manifesto__grid">
+      <h2 class="manifesto__heading reveal">Antes do fogão,<br>existia o fogo.</h2>
+      <div class="manifesto__text reveal">
+        <p>Não temos gás na cozinha. Tudo passa pela brasa — do pão que assa na entrada até a sobremesa que termina no calor que sobra do fogo do dia.</p>
+        <p>O cardápio muda com o que a brasa e a feira permitem. Alguns pratos duram uma semana. Outros, uma noite só.</p>
+      </div>
+    </div>
+    <div class="principles">
+      <div class="principle reveal">
+        <span class="flame">◆</span>
+        <h3>Sem gás. Só lenha.</h3>
+        <p>Cada estação da cozinha é alimentada por brasa própria, ajustada à mão ao longo do serviço.</p>
+      </div>
+      <div class="principle reveal">
+        <span class="flame">◆</span>
+        <h3>Produtores, não distribuidoras.</h3>
+        <p>Compramos direto de quem planta e cria por perto — o trajeto do ingrediente é curto e conhecido.</p>
+      </div>
+      <div class="principle reveal">
+        <span class="flame">◆</span>
+        <h3>O fogo decide o cardápio.</h3>
+        <p>Não escolhemos o prato e depois o fogo certo — escolhemos a brasa do dia e cozinhamos a partir dela.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="menu" id="cardapio">
+  <div class="wrap">
+    <div class="menu__head">
+      <div class="eyebrow reveal">O cardápio</div>
+      <h2 class="menu__heading reveal">Organizado pela intensidade da brasa.</h2>
+      <p class="menu__note reveal">Do fogo baixo ao fogo alto — assim decidimos o que cozinhar, não o contrário.</p>
+    </div>
+
+    <div class="menu__tabs reveal" role="tablist" aria-label="Categorias do cardápio">
+      <button class="menu__tab is-active" data-cat="baixa"><span class="heat"><i></i><i></i><i></i></span>Brasa baixa</button>
+      <button class="menu__tab" data-cat="media"><span class="heat"><i></i><i></i><i></i></span>Brasa média</button>
+      <button class="menu__tab" data-cat="alta"><span class="heat"><i></i><i></i><i></i></span>Brasa alta</button>
+      <button class="menu__tab" data-cat="adega"><span class="heat"><i></i><i></i><i></i></span>Da adega</button>
+      <button class="menu__tab" data-cat="doces"><span class="heat"><i></i><i></i><i></i></span>Doces</button>
+    </div>
+
+    <div class="menu__list reveal">
+      <p class="menu__cat-label is-active" data-cat-label="baixa">Brasa baixa — vegetais, frios e defumados</p>
+      <div class="menu__item is-active" data-cat="baixa">
+        <div><div class="menu__item-name">Pão de fermentação natural</div><div class="menu__item-desc">manteiga de banha defumada, flor de sal</div></div>
+        <div class="menu__item-price">R$ 22</div>
+      </div>
+      <div class="menu__item is-active" data-cat="baixa">
+        <div><div class="menu__item-name">Legumes na brasa baixa</div><div class="menu__item-desc">ervas do jardim, azeite de castanha</div></div>
+        <div class="menu__item-price">R$ 34</div>
+      </div>
+      <div class="menu__item is-active" data-cat="baixa">
+        <div><div class="menu__item-name">Queijo coalho na chapa</div><div class="menu__item-desc">mel de engenho, orégano fresco</div></div>
+        <div class="menu__item-price">R$ 28</div>
+      </div>
+      <div class="menu__item is-active" data-cat="baixa">
+        <div><div class="menu__item-name">Ceviche de peixe branco</div><div class="menu__item-desc">leite de coco tostado, pimenta biquinho</div></div>
+        <div class="menu__item-price">R$ 46</div>
+      </div>
+
+      <p class="menu__cat-label" data-cat-label="media">Brasa média — peixes e aves</p>
+      <div class="menu__item" data-cat="media">
+        <div><div class="menu__item-name">Robalo inteiro na brasa</div><div class="menu__item-desc">manteiga de limão-siciliano, ervas finas</div></div>
+        <div class="menu__item-price">R$ 89</div>
+      </div>
+      <div class="menu__item" data-cat="media">
+        <div><div class="menu__item-name">Frango caipira na brasa</div><div class="menu__item-desc">farofa de ervas, jus de frango</div></div>
+        <div class="menu__item-price">R$ 68</div>
+      </div>
+      <div class="menu__item" data-cat="media">
+        <div><div class="menu__item-name">Polvo grelhado</div><div class="menu__item-desc">purê de mandioquinha, páprica defumada</div></div>
+        <div class="menu__item-price">R$ 78</div>
+      </div>
+
+      <p class="menu__cat-label" data-cat-label="alta">Brasa alta — carnes vermelhas</p>
+      <div class="menu__item" data-cat="alta">
+        <div><div class="menu__item-name">Picanha na brasa</div><div class="menu__item-desc">sal grosso, mandioca frita na gordura</div></div>
+        <div class="menu__item-price">R$ 96</div>
+      </div>
+      <div class="menu__item" data-cat="alta">
+        <div><div class="menu__item-name">Costela de 12 horas</div><div class="menu__item-desc">finalizada na brasa alta, farofa de castanha</div></div>
+        <div class="menu__item-price">R$ 84</div>
+      </div>
+      <div class="menu__item" data-cat="alta">
+        <div><div class="menu__item-name">Cupim desfiado</div><div class="menu__item-desc">farofa crocante, vinagrete de cebola roxa</div></div>
+        <div class="menu__item-price">R$ 74</div>
+      </div>
+
+      <p class="menu__cat-label" data-cat-label="adega">Da adega</p>
+      <div class="menu__item" data-cat="adega">
+        <div><div class="menu__item-name">Tinto da casa</div><div class="menu__item-desc">taça R$ 32 · garrafa R$ 140</div></div>
+        <div class="menu__item-price">—</div>
+      </div>
+      <div class="menu__item" data-cat="adega">
+        <div><div class="menu__item-name">Branco Sauvignon Blanc</div><div class="menu__item-desc">taça R$ 30 · garrafa R$ 128</div></div>
+        <div class="menu__item-price">—</div>
+      </div>
+      <div class="menu__item" data-cat="adega">
+        <div><div class="menu__item-name">Espumante Brut</div><div class="menu__item-desc">taça R$ 28 · garrafa R$ 118</div></div>
+        <div class="menu__item-price">—</div>
+      </div>
+
+      <p class="menu__cat-label" data-cat-label="doces">Doces — fora do fogo</p>
+      <div class="menu__item" data-cat="doces">
+        <div><div class="menu__item-name">Banana na brasa</div><div class="menu__item-desc">sorvete de canela, farofa doce</div></div>
+        <div class="menu__item-price">R$ 26</div>
+      </div>
+      <div class="menu__item" data-cat="doces">
+        <div><div class="menu__item-name">Pudim de leite queimado</div><div class="menu__item-desc">calda de café</div></div>
+        <div class="menu__item-price">R$ 24</div>
+      </div>
+      <div class="menu__item" data-cat="doces">
+        <div><div class="menu__item-name">Chocolate 70%</div><div class="menu__item-desc">flor de sal, azeite</div></div>
+        <div class="menu__item-price">R$ 28</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reservas" id="reservas">
+  <div class="wrap">
+    <div class="eyebrow reveal">Reservas</div>
+    <div class="reservas__grid">
+      <div class="reveal">
+        <h2 class="reservas__heading">Guarde sua mesa perto do fogo.</h2>
+        <form id="reserva-form">
+          <div class="field-row">
+            <div class="field">
+              <label for="nome">Nome</label>
+              <input type="text" id="nome" required placeholder="Seu nome">
+            </div>
+            <div class="field">
+              <label for="telefone">Telefone</label>
+              <input type="tel" id="telefone" required placeholder="(11) 90000-0000">
+            </div>
+            <div class="field">
+              <label for="pessoas">Pessoas</label>
+              <select id="pessoas" required>
+                <option value="">Nº</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+                <option>5</option><option>6</option><option>7+</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="data">Data</label>
+              <input type="date" id="data" required>
+            </div>
+            <div class="field">
+              <label for="horario">Horário</label>
+              <select id="horario" required>
+                <option value="">Selecionar</option>
+                <option>18:00</option><option>18:30</option><option>19:00</option>
+                <option>19:30</option><option>20:00</option><option>20:30</option>
+                <option>21:00</option><option>21:30</option><option>22:00</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="obs">Observações (opcional)</label>
+            <textarea id="obs" placeholder="Alguma restrição alimentar ou pedido especial?"></textarea>
+          </div>
+          <button type="submit" class="btn btn--primary">Confirmar reserva</button>
+          <p class="form__hint">Site de demonstração — nenhuma reserva real é enviada.</p>
+        </form>
+        <div class="confirm" id="confirm-msg"></div>
+      </div>
+
+      <div class="reveal">
+        <div class="info-block">
+          <h3>Endereço</h3>
+          <p>Rua Harmonia, 302 — Vila Madalena<br>São Paulo, SP</p>
+        </div>
+        <div class="info-block">
+          <h3>Horário</h3>
+          <p>Terça a domingo, 18h às 00h<br>Segunda-feira fechado</p>
+        </div>
+        <div class="info-block">
+          <h3>Contato</h3>
+          <p>(11) 4000-1234</p>
+          <div class="social">
+            <a href="#">Instagram</a>
+            <a href="#">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="wrap footer__inner">
+    <div class="footer__mark">BRASA</div>
+    <div class="footer__note">© 2026 Brasa — cozinha viva ao fogo. Site de demonstração criado para portfólio.</div>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll state
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('is-scrolled', window.scrollY > 30);
+  });
+
+  // Reveal on scroll
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduced && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('is-visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('is-visible'));
+  }
+
+  // Menu tabs
+  const tabs = document.querySelectorAll('.menu__tab');
+  const items = document.querySelectorAll('.menu__item');
+  const labels = document.querySelectorAll('.menu__cat-label');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      const cat = tab.dataset.cat;
+      items.forEach(i => i.classList.toggle('is-active', i.dataset.cat === cat));
+      labels.forEach(l => l.classList.toggle('is-active', l.dataset.catLabel === cat));
+    });
+  });
+
+  // Reservation form (demo only, no backend)
+  const form = document.getElementById('reserva-form');
+  const confirmBox = document.getElementById('confirm-msg');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nome = document.getElementById('nome').value.trim();
+    const data = document.getElementById('data').value;
+    const horario = document.getElementById('horario').value;
+    const pessoas = document.getElementById('pessoas').value;
+    const dataFmt = data ? new Date(data + 'T00:00:00').toLocaleDateString('pt-BR') : '';
+    confirmBox.innerHTML = `<strong>Reserva recebida.</strong> ${nome}, te esperamos dia ${dataFmt} às ${horario} para ${pessoas} pessoa(s).`;
+    confirmBox.classList.add('is-visible');
+    form.reset();
+  });
+
+  // Ember particles (hero only)
+  const canvas = document.getElementById('embers');
+  const ctx = canvas.getContext('2d');
+  const hero = document.querySelector('.hero');
+  let particles = [];
+
+  function resize() {
+    const rect = hero.getBoundingClientRect();
+    canvas.width = rect.width * devicePixelRatio;
+    canvas.height = rect.height * devicePixelRatio;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function makeParticle() {
+    return {
+      x: Math.random() * canvas.width,
+      y: canvas.height + Math.random() * 100,
+      r: (Math.random() * 1.8 + 0.6) * devicePixelRatio,
+      speed: (Math.random() * 0.5 + 0.15) * devicePixelRatio,
+      drift: (Math.random() - 0.5) * 0.4 * devicePixelRatio,
+      flicker: Math.random() * Math.PI * 2
+    };
+  }
+  for (let i = 0; i < 55; i++) particles.push(makeParticle());
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.y -= p.speed;
+      p.x += p.drift;
+      p.flicker += 0.04;
+      const heightAlpha = Math.min(1, (canvas.height - p.y) / (canvas.height * 0.6));
+      const alpha = Math.max(0, (0.35 + 0.35 * Math.sin(p.flicker)) * heightAlpha);
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(232,103,46,${alpha})`;
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.y < -20 || p.x < -30 || p.x > canvas.width + 30) {
+        Object.assign(p, makeParticle());
+        p.y = canvas.height + 10;
+      }
+    });
+    if (!reduced) requestAnimationFrame(tick);
+  }
+  tick();
+</script>
+
+</body>
+</html>
